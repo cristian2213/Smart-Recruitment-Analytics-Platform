@@ -45,8 +45,10 @@ class JobController extends Controller
             });
         };
 
-        $jobs = match ($role) {
-            RoleEnum::Admin->value => Job::with(['creator:id,name,avatar', 'recruiter:id,name,avatar'])
+        $jobs = [];
+
+        if ($this->isAdmin()) {
+            $jobs = Job::with(['creator:id,name,avatar', 'recruiter:id,name,avatar'])
                 ->select([
                     'id',
                     'title',
@@ -62,9 +64,22 @@ class JobController extends Controller
                 ->when($searchQuery, $searchCb)
                 ->latest('id')
                 ->paginate(10)
-                ->withQueryString(),
+                ->withQueryString();
 
-            RoleEnum::HRManager->value => Job::with(['creator:id,name', 'recruiter:id,name'])
+            $recruiters = User::query()
+                ->select('users.id', 'users.name', 'users.last_name')
+                ->join('users_roles', function (JoinClause $join) {
+                    $join->on('users.id', '=', 'users_roles.user_id');
+                })
+                ->join('roles', function (JoinClause $join) {
+                    $join->on('users_roles.role_id', '=', 'roles.id');
+                })
+                ->where('roles.role', RoleEnum::Recruiter->value)
+                ->get();
+        }
+
+        if ($this->isHRManager()) {
+            $jobs = Job::with(['creator:id,name', 'recruiter:id,name'])
                 ->select([
                     'id',
                     'title',
@@ -80,12 +95,27 @@ class JobController extends Controller
                 ->when($searchQuery, $searchCb)
                 ->latest('id')
                 ->paginate(10)
-                ->withQueryString(),
-            default => [],
-        };
+                ->withQueryString();
+
+            $recruiters = User::query()
+                ->select('users.id', 'users.name', 'users.last_name')
+                ->join('users_roles', function (JoinClause $join) {
+                    $join->on('users.id', '=', 'users_roles.user_id');
+                })
+                ->join('roles', function (JoinClause $join) {
+                    $join->on('users_roles.role_id', '=', 'roles.id');
+                })
+                ->where('roles.role', RoleEnum::Recruiter->value)
+                ->where('users.created_by', $this->userId())
+                ->get();
+
+        }
 
         return Inertia::render('dashboard/job-menu/jobs', [
             'jobs' => $jobs,
+            'formOptions' => [
+                'recruiters' => $recruiters,
+            ],
         ]);
     }
 
@@ -144,7 +174,7 @@ class JobController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(JobRequest $request)
     {
         $is_admin = $this->isAdmin();
         $is_hr_manager = $this->isHRManager();
@@ -155,29 +185,27 @@ class JobController extends Controller
 
         $validated = $request->validated();
 
+        if (isset($validated['description'])) {
+            $validated['description'] = Purify::clean($validated['description']);
+        }
+
+        $payload = [
+            ...$validated,
+            'user_id' => $this->userId(),
+        ];
+
         if ($is_admin) {
             $this->userCanOrFail(PermissionEnum::CreateJobs);
-            $job = Job::create($validated);
+            $job = Job::create($payload);
         }
 
         if ($is_hr_manager) {
             $this->userCanOrFail(PermissionEnum::CreateOwnJobs);
-            $job = Job::create([
-                ...$validated,
-                'user_id' => $this->userId(),
-            ]);
+            $job = Job::create($payload);
         }
 
-        return redirect()->route('dashboard.job.edit', $job->id)->with('message', 'Job created successfully');
+        return back()->with('message', 'Job created successfully');
     }
-
-    // /**
-    //  * Display the specified resource.
-    //  */
-    // public function show(string $id)
-    // {
-    //     //
-    // }
 
     /**
      * Show the form for editing the specified resource.
