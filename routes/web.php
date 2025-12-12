@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\Dashboard\JobController;
 use App\Http\Controllers\Dashboard\UserController;
+use App\Http\Controllers\Public\JobListingController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
+
+Route::get('jobs', [JobListingController::class, 'index'])->name('jobs.listing');
 
 Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () {
     Route::get('/', function () {
