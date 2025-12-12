@@ -209,7 +209,6 @@ function DataTableHeader<TData, TFormSchema extends z.ZodType>({
 
   return (
     <div className="mb-4 flex justify-between">
-      {/* ****** BLOCK CODE TO ATTACH MODAL COMPONENTS ****** */}
       <Modal
         text={creationModal}
         isOpen={state.createRecord}
@@ -220,6 +219,7 @@ function DataTableHeader<TData, TFormSchema extends z.ZodType>({
           schema={actions.create.schema}
           defaultValues={formDefValues}
           onSubmit={handleHttpCreate}
+          htmlProps={{ className: 'grid grid-cols-2 gap-6' }}
         />
       </Modal>
       <Modal
@@ -229,7 +229,6 @@ function DataTableHeader<TData, TFormSchema extends z.ZodType>({
       >
         <RangePicker onSubmit={handleHttpDownload} />
       </Modal>
-      {/* ****** END BLOCK CODE TO ATTACH MODAL COMPONENTS ****** */}
 
       <div>
         <Menubar>

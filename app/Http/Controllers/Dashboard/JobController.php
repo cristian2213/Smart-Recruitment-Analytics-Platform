@@ -196,12 +196,12 @@ class JobController extends Controller
 
         if ($is_admin) {
             $this->userCanOrFail(PermissionEnum::CreateJobs);
-            $job = Job::create($payload);
+            Job::create($payload);
         }
 
         if ($is_hr_manager) {
             $this->userCanOrFail(PermissionEnum::CreateOwnJobs);
-            $job = Job::create($payload);
+            Job::create($payload);
         }
 
         return back()->with('message', 'Job created successfully');

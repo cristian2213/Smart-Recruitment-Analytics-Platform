@@ -21,7 +21,6 @@ import {
 } from '@/components/ui/select'
 import { type DynamicFormInputProps } from '@/types'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { Controller, useForm, type UseFormReturn } from 'react-hook-form'
 import * as z from 'zod'
 
@@ -46,7 +45,7 @@ function DynamicForm<TFormSchema extends z.ZodType<any>>({
     resolver: zodResolver(schema),
     defaultValues,
   })
-  const [badges, setBadges] = useState<string[]>([])
+  // const [badges, setBadges] = useState<string[]>([])
 
   const createForm = () => {
     return inputs.map((input) => {

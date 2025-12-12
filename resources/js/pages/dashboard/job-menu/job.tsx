@@ -29,7 +29,7 @@ interface JobProps {
 }
 
 export default function Job({ job, edit, formOptions }: JobProps) {
-  const [description, setDescription] = useState(job.description || '')
+  const [description, setDescription] = useState(job?.description || '')
 
   const breadcrumbs: BreadcrumbItem[] = useMemo(
     () => [
@@ -38,19 +38,31 @@ export default function Job({ job, edit, formOptions }: JobProps) {
         href: '/dashboard/jobs',
       },
       {
-        title: 'Edit',
-        href: `/dashboard/jobs/${job.id}/edit`,
+        title: edit ? 'Edit' : 'Create',
+        href: edit ? `/dashboard/jobs/${job.id}/edit` : '',
       },
     ],
-    [job],
+    [job, edit],
   )
 
   const jobMapped = useMemo(() => {
+    if (edit === true)
+      return {
+        ...job,
+        recruiter_id: String(job.recruiter_id),
+      }
+
     return {
-      ...job,
-      recruiter_id: String(job.recruiter_id),
+      title: '',
+      description: '',
+      skills: '',
+      location: '',
+      salary: '',
+      status: 'draft',
+      placement: 'remote',
+      recruiter_id: '',
     }
-  }, [job])
+  }, [job, edit])
 
   const jobInputsMapped = useMemo(() => {
     return jobInputs.map((input) => {
