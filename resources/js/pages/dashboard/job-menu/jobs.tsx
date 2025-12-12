@@ -33,7 +33,7 @@ const tableHeaderActions: HeaderActions<typeof createJobValidation> = {
         skills: '',
         salary: '',
         status: 'draft',
-        placement: '',
+        placement: 'remote',
         recruiter_id: '',
       },
     },

@@ -3,15 +3,18 @@ import { type DynamicFormInputProps } from '@/types'
 import * as z from 'zod'
 
 const createJobValidation = z.object({
-  title: z.string().min(10, 'Title must be at least 10 characters.'),
+  title: z
+    .string()
+    .min(1, 'Title must be at least 1 character.')
+    .max(255, 'Title must be at most 255 characters.'),
   location: z
     .string()
-    .min(2, 'Location must be at least 2 characters.')
+    .min(1, 'Location must be at least 1 character.')
+    .max(255, 'Location must be at most 255 characters.')
     .regex(
       /^[A-Za-z0-9\sáéíóúÁÉÍÓÚñÑ-]+\/[A-Za-z0-9\sáéíóúÁÉÍÓÚñÑ-]+$/,
       'Location must be in the format: Department/City',
     ),
-  // format: "skill1,skill2,skill3", don't allow , at the end
   skills: z
     .string()
     .min(1, 'Skills is required.')
@@ -19,7 +22,8 @@ const createJobValidation = z.object({
   salary: z
     .string()
     .min(1, 'Salary is required.')
-    .regex(/^[0-9]+$/, 'Salary must be a number.'),
+    .regex(/^[0-9]+$/, 'Salary must be a number.')
+    .refine((value) => parseInt(value) >= 200, 'Salary must be at least $200.'),
   status: z.enum(['draft', 'published', 'closed']),
   placement: z.enum(['remote', 'onsite', 'hybrid']),
   recruiter_id: z.string().min(1, 'Recruiter is required.'),

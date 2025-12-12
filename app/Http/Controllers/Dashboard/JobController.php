@@ -14,6 +14,7 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Stevebauman\Purify\Facades\Purify;
 
 class JobController extends Controller
 {
@@ -170,13 +171,13 @@ class JobController extends Controller
         return redirect()->route('dashboard.job.edit', $job->id)->with('message', 'Job created successfully');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+    // /**
+    //  * Display the specified resource.
+    //  */
+    // public function show(string $id)
+    // {
+    //     //
+    // }
 
     /**
      * Show the form for editing the specified resource.
@@ -194,7 +195,6 @@ class JobController extends Controller
             $this->userCanOrFail(PermissionEnum::UpdateJobs);
 
             $job = Job::findOrFail($id);
-            $job->skills = json_decode($job->skills);
 
             $recruiters = User::query()
                 ->select('users.id', 'users.name', 'users.last_name')
@@ -236,7 +236,6 @@ class JobController extends Controller
         ]);
     }
 
-    // NOTE: WORKING ON IT
     /**
      * Update the specified resource in storage.
      */
@@ -260,6 +259,11 @@ class JobController extends Controller
             $this->userCanOrFail(PermissionEnum::UpdateOwnJobs);
             $job = Job::where('user_id', $this->userId())
                 ->findOrFail($id);
+        }
+
+        if (isset($validated['description'])) {
+            $desc_cleaned = Purify::clean($validated['description']);
+            $job->description = $desc_cleaned;
         }
 
         $job->update($validated);

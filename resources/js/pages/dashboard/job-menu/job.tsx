@@ -71,7 +71,10 @@ export default function Job({ job, edit, formOptions }: JobProps) {
     const payload: Partial<JobFormOptions> = {
       title: data.title,
       description,
-      skills: JSON.stringify(data.skills),
+      skills: data.skills
+        .split(',')
+        .map((skill) => skill.trim())
+        .join(','),
       location: data.location,
       salary: data.salary,
       status: data.status,
@@ -91,10 +94,13 @@ export default function Job({ job, edit, formOptions }: JobProps) {
         replace: true,
         onSuccess: (res) => {
           handleHttpSuccess(res)
-          // form.reset()
         },
         onError: (errors) => {
-          handleHttpErrors(errors)
+          handleHttpErrors(errors, (key, error) =>
+            form.setError(key, {
+              message: error,
+            }),
+          )
         },
       })
       return
@@ -107,7 +113,11 @@ export default function Job({ job, edit, formOptions }: JobProps) {
         handleHttpSuccess(res)
       },
       onError: (errors) => {
-        handleHttpErrors(errors)
+        handleHttpErrors(errors, (key, error) =>
+          form.setError(key, {
+            message: error,
+          }),
+        )
       },
     })
   }

@@ -24,7 +24,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm, type UseFormReturn } from 'react-hook-form'
 import * as z from 'zod'
-import { Badge } from './ui/badge'
 
 interface FormDataProps<TFormSchema> {
   inputs: DynamicFormInputProps[]
@@ -68,9 +67,6 @@ function DynamicForm<TFormSchema extends z.ZodType<any>>({
             name={name}
             control={form.control}
             render={({ field, fieldState }) => {
-              // console.log('field', field)
-              // console.log(form)
-              // setBadges(field.value.split(','))
               return (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={name}>{label}</FieldLabel>
@@ -80,20 +76,20 @@ function DynamicForm<TFormSchema extends z.ZodType<any>>({
                     type={type}
                     aria-invalid={fieldState.invalid}
                     {...(placeholder ? { placeholder } : {})}
-                    onChange={(e) => {
-                      const val = e.target.value
+                    // onChange={(e) => {
+                    //   const val = e.target.value
 
-                      const badge = val.split(',').map((item) => item.trim())
-                      setBadges(badge)
-                      field.onChange(val)
-                    }}
+                    //   const badge = val.split(', ').map((item) => item.trim())
+                    //   setBadges(badge)
+                    //   field.onChange(val)
+                    // }}
                   />
                   {/* Badge */}
-                  <div className="flex flex-wrap gap-2">
+                  {/* <div className="flex flex-wrap gap-2">
                     {badges.map((badge) => (
                       <Badge key={badge}>{badge}</Badge>
                     ))}
-                  </div>
+                  </div> */}
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )

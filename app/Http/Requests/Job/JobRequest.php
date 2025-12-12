@@ -21,9 +21,9 @@ class JobRequest extends FormRequest
         if ($method === 'POST') {
             return [
                 'title' => ['required', 'string', 'max:255'],
-                'description' => ['nullable', 'string'],
                 'location' => ['required', 'string', 'max:255'],
-                'skills' => ['required', 'json'],
+                'description' => ['nullable', 'string'],
+                'skills' => ['required', 'string'],
                 'salary' => ['required', 'numeric', 'min:200'],
                 'status' => ['required', Rule::enum(JobStatus::class)],
                 'placement' => ['required', Rule::enum(JobPlacement::class)],
@@ -34,9 +34,9 @@ class JobRequest extends FormRequest
         if ($method === 'PUT') {
             return [
                 'title' => ['required', 'string', 'max:255'],
-                'description' => ['nullable', 'string'],
                 'location' => ['required', 'string', 'max:255'],
-                'skills' => ['required', 'json'],
+                'description' => ['nullable', 'string'],
+                'skills' => ['required', 'string'],
                 'salary' => ['required', 'numeric', 'min:200'],
                 'status' => ['required', Rule::enum(JobStatus::class)],
                 'placement' => ['required', Rule::enum(JobPlacement::class)],
