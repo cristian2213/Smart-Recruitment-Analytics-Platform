@@ -29,6 +29,7 @@ interface FormDataProps<TFormSchema> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   schema: any
   defaultValues: z.infer<TFormSchema>
+  htmlProps?: React.HTMLAttributes<HTMLDivElement>
   onSubmit: (data: z.infer<TFormSchema>, form: UseFormReturn) => void
 }
 
@@ -38,11 +39,13 @@ function DynamicForm<TFormSchema extends z.ZodType<any>>({
   defaultValues,
   schema,
   onSubmit,
+  htmlProps = {},
 }: FormDataProps<TFormSchema>) {
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues,
   })
+  // const [badges, setBadges] = useState<string[]>([])
 
   const createForm = () => {
     return inputs.map((input) => {
@@ -55,6 +58,44 @@ function DynamicForm<TFormSchema extends z.ZodType<any>>({
         options,
         fileOpts,
       } = input
+
+      if (element === 'multi-input') {
+        return (
+          <Controller
+            key={name}
+            name={name}
+            control={form.control}
+            render={({ field, fieldState }) => {
+              return (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={name}>{label}</FieldLabel>
+                  <Input
+                    {...field}
+                    id={name}
+                    type={type}
+                    aria-invalid={fieldState.invalid}
+                    {...(placeholder ? { placeholder } : {})}
+                    // onChange={(e) => {
+                    //   const val = e.target.value
+
+                    //   const badge = val.split(', ').map((item) => item.trim())
+                    //   setBadges(badge)
+                    //   field.onChange(val)
+                    // }}
+                  />
+                  {/* Badge */}
+                  {/* <div className="flex flex-wrap gap-2">
+                    {badges.map((badge) => (
+                      <Badge key={badge}>{badge}</Badge>
+                    ))}
+                  </div> */}
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )
+            }}
+          />
+        )
+      }
 
       if (element === 'input') {
         if (type === 'file') {
@@ -186,7 +227,7 @@ function DynamicForm<TFormSchema extends z.ZodType<any>>({
 
   return (
     <form id="dynamic-form" onSubmit={form.handleSubmit(handleSubmit)}>
-      <FieldGroup className="gap-4">{createForm()}</FieldGroup>
+      <FieldGroup {...htmlProps}>{createForm()}</FieldGroup>
     </form>
   )
 }

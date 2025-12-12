@@ -47,6 +47,18 @@ const columns: ColumnDef<Job>[] = [
     },
   },
   {
+    accessorKey: 'applications_count',
+    header: 'Applications',
+    cell: ({ row }) => {
+      const applications_count = row.getValue('applications_count') as string
+      return (
+        <Badge variant="light_green" className="text-xs">
+          {applications_count}
+        </Badge>
+      )
+    },
+  },
+  {
     accessorKey: 'creator',
     header: 'Created By',
     cell: ({ row }) => {

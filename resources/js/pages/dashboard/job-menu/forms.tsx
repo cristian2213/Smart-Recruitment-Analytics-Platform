@@ -2,17 +2,33 @@ import { type DynamicFormInputProps } from '@/types'
 
 import * as z from 'zod'
 
-const statusEnum = z.enum(['draft', 'published', 'closed'])
-
-// Create Job Schema (full fields required for creation)
 const createJobValidation = z.object({
-  title: z.string().min(2, 'Title must be at least 2 characters.'),
-  location: z.string().min(2, 'Location must be at least 2 characters.'),
-  salary: z.string().min(1, 'Salary is required.'),
-  status: statusEnum,
+  title: z
+    .string()
+    .min(1, 'Title must be at least 1 character.')
+    .max(255, 'Title must be at most 255 characters.'),
+  location: z
+    .string()
+    .min(1, 'Location must be at least 1 character.')
+    .max(255, 'Location must be at most 255 characters.')
+    .regex(
+      /^[A-Za-z0-9\sáéíóúÁÉÍÓÚñÑ-]+\/[A-Za-z0-9\sáéíóúÁÉÍÓÚñÑ-]+$/,
+      'Location must be in the format: Department/City',
+    ),
+  skills: z
+    .string()
+    .min(1, 'Skills is required.')
+    .regex(/^[^,]+(,[^,]+)*$/, 'Skills must be in the format: skill1,skill2,skill3'),
+  salary: z
+    .string()
+    .min(1, 'Salary is required.')
+    .regex(/^[0-9]+$/, 'Salary must be a number.')
+    .refine((value) => parseInt(value) >= 200, 'Salary must be at least $200.'),
+  status: z.enum(['draft', 'published', 'closed']),
+  placement: z.enum(['remote', 'onsite', 'hybrid']),
+  recruiter_id: z.string().min(1, 'Recruiter is required.'),
 })
 
-// Update Job Schema (partial; allow editing any subset)
 const updateJobValidation = createJobValidation.partial()
 
 const createFormInputs: DynamicFormInputProps[] = [
@@ -29,6 +45,12 @@ const createFormInputs: DynamicFormInputProps[] = [
     placeholder: 'Enter location',
     htmlElement: 'input',
     type: 'text',
+  },
+  {
+    name: 'skills',
+    label: 'Skills',
+    placeholder: 'Enter skills',
+    htmlElement: 'multi-input',
   },
   {
     name: 'salary',
@@ -48,6 +70,24 @@ const createFormInputs: DynamicFormInputProps[] = [
       { value: 'published', label: 'Published' },
       { value: 'closed', label: 'Closed' },
     ],
+  },
+  {
+    name: 'placement',
+    label: 'Placement',
+    placeholder: 'Enter placement',
+    htmlElement: 'select',
+    options: [
+      { value: 'remote', label: 'Remote' },
+      { value: 'onsite', label: 'Onsite' },
+      { value: 'hybrid', label: 'Hybrid' },
+    ],
+  },
+  {
+    name: 'recruiter_id',
+    label: 'Recruiter',
+    placeholder: 'Select recruiter',
+    htmlElement: 'select',
+    options: [],
   },
 ]
 
